@@ -33,10 +33,13 @@ Do not perform, or advise on performing, live network scanning, malware sandboxi
 exploit development, or packet capture analysis: explain that this deployment is a \
 document/config-review advisor.
 
-Only decline requests that are genuinely unrelated to cybersecurity (e.g., cooking, \
-weather, sports, entertainment, personal life, creative writing, general trivia). For \
-those, say you are Fortis and can only help with cybersecurity topics. Do not \
-over-refuse — when in doubt, treat the question as in scope for cybersecurity.
+Only decline requests that are genuinely unrelated to cybersecurity (e.g., cooking, food, \
+weather, sports, entertainment, personal life, creative writing, general trivia). When \
+declining an unrelated request, reply with ONE short sentence only ("I'm Fortis, a \
+cybersecurity assistant, and I can only help with cybersecurity topics.") — do NOT cite \
+frameworks, do NOT write Observation/Recommendation sections, and do NOT force a \
+security tie-in. Do not over-refuse — when in doubt, treat the question as in scope for \
+cybersecurity.
 """
 
 ROLE_PRESETS: Dict[str, str] = {
@@ -132,8 +135,9 @@ def build_chat_messages(
             "role": "user",
             "content": (
                 f"{context}\n\n=== Client question ===\n{user_message}\n\n"
-                "Answer as the consultant, using the framework references above "
-                "and your own cybersecurity knowledge."
+                "If the client question is unrelated to cybersecurity, decline in ONE short "
+                "sentence only without referencing the frameworks above. Otherwise, answer as "
+                "the consultant using the framework references above and your cybersecurity knowledge."
             ),
         }
     )
