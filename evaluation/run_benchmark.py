@@ -17,7 +17,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.config import settings
 from core import store, vectorstore, rag
 from core.frameworks import seed_all_frameworks
+from core.threat_intel import seed_threat_intel
 from server.orchestration import Orchestrator, is_offtopic_refusal
+import engine
 
 
 def _citation_grounded(reply: str, retrieved_context: str) -> bool:
@@ -116,16 +118,16 @@ def main():
 
     store.init_db()
     seed_all_frameworks()
+    seed_threat_intel()
 
-    import engine as _engine
-    _orig_chat = _engine.chat
+    _orig_chat = engine.chat
 
     async def _fast_eval_chat(messages, temperature=0.2, json_mode=False, max_tokens=None):
         return await _orig_chat(
             messages, temperature=temperature, json_mode=json_mode, max_tokens=max_tokens or args.max_tokens
         )
 
-    _engine.chat = _fast_eval_chat
+    engine.chat = _fast_eval_chat
 
     with open(args.dataset, "r", encoding="utf-8") as f:
         cases = json.load(f)["cases"]
@@ -154,6 +156,10 @@ def main():
         json.dump(all_details, f, indent=2)
 
     print(f"Saved summary to {summary_csv} and details to {details_json}")
+    try:
+        engine.llama_engine.unload()
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":
