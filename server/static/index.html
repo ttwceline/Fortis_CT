@@ -70,10 +70,15 @@ button:focus-visible, .eng-item:focus-visible, #input:focus-visible, select:focu
 #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
 #topbar {
   padding: 10px var(--space-4); border-bottom: 1px solid var(--border); background: var(--bg2);
-  display: flex; align-items: center; gap: 12px; font-size: 13px;
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
 }
 #topbar .eng-title { font-weight: 600; }
 #topbar .spacer { flex: 1; }
+#export-format {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 8px 10px; font-size: 12px; cursor: pointer; outline: none;
+}
+#export-format:hover { border-color: var(--accent2); }
 #model-btn { font-size: 12px; }
 #status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
 #status-dot.ok { background: var(--ok); } #status-dot.err { background: var(--err); }
@@ -139,7 +144,6 @@ button:focus-visible, .eng-item:focus-visible, #input:focus-visible, select:focu
 #role-select { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 9px 11px; font-size: 13px; cursor: pointer; outline: none; }
 #role-select:focus { border-color: var(--accent2); }
 #status-line { max-width: 860px; margin: 6px auto 0; font-size: 12px; color: var(--muted); min-height: 16px; }
-#status-line[aria-live] { }
 /* ---------- dialogs ---------- */
 dialog {
   background: var(--bg2); color: var(--text); border: 1px solid var(--border);
@@ -163,7 +167,6 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 .tier-opt .t-desc { color: var(--muted); font-size: 12px; }
 .tier-opt .t-size { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
 #dl-progress { height: 6px; background: var(--bg3); border-radius: 4px; overflow: hidden; margin-top: 10px; display: none; }
-#dl-progress[role="progressbar"] { }
 #dl-progress > div { height: 100%; background: var(--accent2); width: 0%; }
 @media (prefers-reduced-motion: no-preference) {
   #dl-progress > div { transition: width .3s; }
@@ -218,8 +221,14 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <span id="status-dot"></span>
     <span class="eng-title" id="eng-title">No engagement selected</span>
     <span class="spacer"></span>
+    <select id="export-format" title="Choose chat report export format" style="display:none">
+      <option value="docx">DOCX</option>
+      <option value="pdf">PDF</option>
+      <option value="md">Markdown</option>
+    </select>
+    <button id="export-report-btn" title="Export a fast report from this chat conversation" style="display:none">Export report</button>
     <button id="clear-chat-btn" title="Delete the saved chat history for this engagement" style="display:none">Clear chat</button>
-    <button id="model-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010-2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Model</button>
+    <button id="model-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Model</button>
   </div>
   <div id="chat"><div id="chat-inner">
     <div id="empty">
@@ -318,7 +327,15 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 <script>
 const $ = (id) => document.getElementById(id);
 const api = (path, opts) => fetch(path, opts).then(async r => {
-  if (!r.ok) throw new Error((await r.text().catch(() => '')) || r.statusText);
+  if (!r.ok) {
+    const raw = await r.text().catch(() => '');
+    let msg = raw || r.statusText;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.detail) msg = parsed.detail;
+    } catch {}
+    throw new Error(msg);
+  }
   return r.json();
 });
 
@@ -335,10 +352,13 @@ function esc(s) {
 }
 
 if (!window.markdownit) {
-  // offline fallback if the bundled library failed to load
   window.markdownit = () => ({ render: (t) => esc(t).replace(/\n/g, '<br>') });
 }
 const md = window.markdownit({ linkify: true, breaks: true });
+if (md.validateLink) {
+  const defaultValidate = md.validateLink.bind(md);
+  md.validateLink = (url) => !/^javascript:/i.test((url || '').trim()) && defaultValidate(url);
+}
 
 let mermaidReady = false;
 if (window.mermaid) {
@@ -356,13 +376,8 @@ function decodeHtml(s) {
     .replace(/&amp;/g, '&');
 }
 
-function escapeAttr(s) {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
 function renderMd(text) {
   let html = md.render(text || '');
-  // post-process mermaid fences
   if (mermaidReady) {
     html = html.replace(/<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g, (match, codeEscaped) => {
       const raw = decodeHtml(codeEscaped);
@@ -378,7 +393,6 @@ function renderMd(text) {
       return tmp.innerHTML;
     });
   }
-  // severity highlighting via TreeWalker
   const container = document.createElement('div');
   container.innerHTML = html;
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
@@ -429,10 +443,13 @@ let enhanceChain = Promise.resolve();
 
 async function enhanceMermaid(container) {
   if (!mermaidReady) return;
+  const blocks = Array.from(container.querySelectorAll('.mermaid-block:not([data-done])'));
+  if (!blocks.length) return;
+  for (const block of blocks) {
+    block.setAttribute('data-done', 'true');
+  }
   enhanceChain = enhanceChain.then(async () => {
-    const blocks = container.querySelectorAll('.mermaid-block:not([data-done])');
     for (const block of blocks) {
-      block.setAttribute('data-done', 'true');
       const raw = block.dataset.raw || '';
       try {
         await window.mermaid.parse(raw);
@@ -452,6 +469,36 @@ async function enhanceMermaid(container) {
   });
 }
 
+function bindDownloadLinks(container) {
+  if (!container) return;
+  container.querySelectorAll('a[href^="/report/download/"]').forEach((a) => {
+    if (a.dataset.dlBound) return;
+    a.dataset.dlBound = 'true';
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      triggerFileDownload(a.getAttribute('href'), a.textContent.trim() || 'fortis-report.docx');
+    });
+  });
+}
+
+async function triggerFileDownload(downloadPath, fallbackFilename = 'fortis-report.docx') {
+  const fullUrl = downloadPath.startsWith('http') ? downloadPath : (location.origin + downloadPath);
+  try {
+    const res = await fetch('/api/open-external', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: fullUrl }),
+    });
+    if (res.ok) return;
+  } catch { /* fall back to standard browser anchor download */ }
+
+  const a = document.createElement('a');
+  a.href = fullUrl;
+  a.download = fallbackFilename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 /* ---------- engagements ---------- */
 async function loadEngagements() {
   try {
@@ -462,6 +509,7 @@ async function loadEngagements() {
     } catch { activeId = null; }
     renderEngagements();
     updateComposerState();
+    await refreshFiles();
     await restoreChatHistory();
   } catch (e) { status('Failed to load engagements: ' + e.message, true); }
 }
@@ -492,6 +540,12 @@ function renderEngagements() {
   }
 }
 
+function bindSuggestionButtons() {
+  document.querySelectorAll('#empty .suggestions button').forEach(b => {
+    b.onclick = () => { $('input').value = b.dataset.q; send(); };
+  });
+}
+
 function restoreEmptyState() {
   const inner = $('chat-inner');
   inner.innerHTML = `
@@ -506,13 +560,10 @@ function restoreEmptyState() {
       </div>
       <p class="hint">Create an engagement in the sidebar first — documents and reports are scoped to it.</p>
     </div>`;
-  document.querySelectorAll('#empty .suggestions button').forEach(b => {
-    b.onclick = () => { $('input').value = b.dataset.q; send(); };
-  });
+  bindSuggestionButtons();
 }
 
 async function activateEngagement(id) {
-  restoreEmptyState();
   history = [];
   try {
     await api('/engagements/active', {
@@ -557,6 +608,11 @@ function updateComposerState() {
   $('input').style.opacity = activeId ? '1' : '.5';
   $('input').style.pointerEvents = activeId ? 'auto' : 'none';
   $('clear-chat-btn').style.display = activeId ? '' : 'none';
+  $('clear-chat-btn').disabled = busy || !activeId;
+  $('export-format').style.display = activeId ? '' : 'none';
+  $('export-format').disabled = busy || !activeId;
+  $('export-report-btn').style.display = activeId ? '' : 'none';
+  $('export-report-btn').disabled = busy || !activeId;
 }
 
 /* ---------- chat ---------- */
@@ -569,10 +625,13 @@ function addMsg(role, text, cls = '') {
     <div class="bubble ${cls}"></div>`;
   const bubbleEl = wrap.querySelector('.bubble');
   bubbleEl.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : renderMd(text);
-  if (role === 'assistant') enhanceMermaid(bubbleEl);
+  if (role === 'assistant') {
+    enhanceMermaid(bubbleEl);
+    bindDownloadLinks(bubbleEl);
+  }
   $('chat-inner').appendChild(wrap);
   $('chat').scrollTop = $('chat').scrollHeight;
-  return wrap.querySelector('.bubble');
+  return bubbleEl;
 }
 
 function status(msg, isErr = false) {
@@ -594,7 +653,6 @@ async function send() {
   busy = true;
   updateComposerState();
 
-  // local slash commands render instantly
   if (text.startsWith('/')) {
     addMsg('user', text);
     if (looksLikeReportRequest(text)) startReportProgressPoll();
@@ -633,34 +691,23 @@ async function send() {
       acc += dec.decode(value, { stream: true });
       if (bubble) {
         bubble.innerHTML = renderMd(acc) + '<span style="opacity:.5">▍</span>';
-        enhanceMermaid(bubble);
         const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
         if (nearBottom) chat.scrollTop = chat.scrollHeight;
       }
     }
-    if (bubble) { bubble.innerHTML = renderMd(acc); enhanceMermaid(bubble); }
+    if (bubble) {
+      bubble.innerHTML = renderMd(acc);
+      enhanceMermaid(bubble);
+      bindDownloadLinks(bubble);
+    }
     const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
     if (nearBottom) chat.scrollTop = chat.scrollHeight;
     history.push({ role: 'user', content: text });
     history.push({ role: 'assistant', content: acc });
     if (history.length > 16) history = history.slice(-16);
-    // report download links must leave the app shell (pywebview) instead of
-    // navigating the window; open them in the system browser
-    const lastBubble = bubble;
-    if (lastBubble && lastBubble.querySelector('a[href^="/report/download/"]')) {
-      lastBubble.querySelectorAll('a[href^="/report/download/"]').forEach((a) => {
-        a.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          fetch('/api/open-external', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: location.origin + a.getAttribute('href') }),
-          }).catch(() => { location.href = a.getAttribute('href'); });
-        });
-      });
-    }
     status('');
   } catch (e) {
-    if (bubble) { bubble.innerHTML = renderMd('⚠️ ' + (e.message || 'Request failed')); enhanceMermaid(bubble); }
+    if (bubble) { bubble.innerHTML = renderMd('⚠️ ' + (e.message || 'Request failed')); }
     status('Check that a model is loaded (open Model).', true);
   }
   busy = false;
@@ -728,7 +775,6 @@ $('del-eng-confirm').onclick = async () => {
 const dlgNewEng = $('dlg-new-eng');
 const dlgModel = $('dlg-model');
 
-// Dialog close buttons
 document.querySelectorAll('.dlg-close').forEach(btn => {
   btn.addEventListener('click', () => {
     const dialog = btn.closest('dialog');
@@ -799,8 +845,47 @@ $('btn-open-reports').onclick = async () => {
   }
 };
 
+$('export-report-btn').onclick = async () => {
+  if (!activeId || busy) return;
+  if (!history.length) {
+    status('No chat messages in this engagement to export.', true);
+    return;
+  }
+
+  const fmt = $('export-format').value || 'docx';
+  busy = true;
+  updateComposerState();
+  status(`Exporting chat report (${fmt.toUpperCase()})…`);
+
+  try {
+    const res = await api('/report/export-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        engagement_id: activeId,
+        format: fmt,
+        history,
+      }),
+    });
+
+    if (res.download_url) {
+      const filename = res.filename || res.download_url.split('/').pop() || `fortis-chat-report.${fmt}`;
+      await triggerFileDownload(res.download_url, filename);
+      status(`Report saved: ${filename}`);
+      addMsg('assistant', `📑 Chat report exported (${res.turns_count ?? history.length} messages): **[${esc(filename)}](${res.download_url})**`);
+    } else {
+      status('Export completed, but no download URL was returned.', true);
+    }
+  } catch (e) {
+    status('Export failed: ' + e.message, true);
+  } finally {
+    busy = false;
+    updateComposerState();
+  }
+};
+
 $('clear-chat-btn').onclick = async () => {
-  if (!activeId) return;
+  if (!activeId || busy) return;
   const confirmed = confirm('Delete the saved chat history for this engagement?\n\nThis cannot be undone. Uploaded documents and reports are kept.');
   if (!confirmed) return;
   try {
@@ -816,7 +901,6 @@ $('clear-chat-btn').onclick = async () => {
 /* ---------- model dialog ---------- */
 let hw = null, tiers = {}, suggested = null;
 $('model-btn').onclick = async () => {
-  await refreshHardwareInfo();
   await refreshModelDialog();
   dlgModel.showModal();
 };
@@ -917,7 +1001,6 @@ async function pickTier(id, t, div, isDisabled) {
     await refreshHealth();
     return;
   }
-  // download flow
   $('dl-progress').style.display = 'block';
   $('dl-status').style.display = 'block';
   $('dl-status').textContent = 'Downloading…';
@@ -1058,6 +1141,7 @@ $('btn-send').onclick = send;
 
 /* startup */
 document.addEventListener('DOMContentLoaded', () => {
+  bindSuggestionButtons();
   $('role-select').value = currentRole;
   $('role-select').onchange = () => {
     currentRole = $('role-select').value;
