@@ -110,6 +110,30 @@ Privacy: everything — models, documents, chat history, reports — stays in
 `%APPDATA%\Fortis` (or `~/.local/share/Fortis`). Nothing is sent anywhere;
 there are no telemetry or cloud calls.
 
+## Consultant roles
+
+Switch specialist personas in the chat bar (or via `"role"` on `/chat`) to tailor analysis structure and citations:
+
+- **General** *(default)* — balanced consultant findings prioritized by risk.
+- **GRC** — maps findings to named framework controls and domain titles (NIST CSF, OWASP Top 10, CIS Controls) using audit-evidence phrasing.
+- **Code** — identifies CWE classes, traces tainted data flow from source to sink, and provides minimal fix sketches.
+- **OSINT** — structures entities with confidence levels and manual analyst pivots.
+- **CTI** — maps TTPs and indicators to MITRE ATT&CK (`TXXXX[.XXX]`) and CISA KEV advisories.
+
+
+## Testing & evaluation
+
+```powershell
+# Run the full offline regression suite (243 tests, no GPU/network required)
+pytest
+
+# Run the automated RAG evaluation benchmark and regenerate comparison charts
+python evaluation/run_benchmark.py --modes full
+python evaluation/plot_results.py
+
+```
+
+
 ## Repo layout
 
 ```
@@ -118,12 +142,13 @@ fortis/
 ├── core/                      # RAG backend (lib): ingestion, Chroma, RAG,
 │   │                          # map-reduce analysis, report renderers,
 │   │                          # report intent, engagement/chat store
-│   ├── frameworks/            # NIST/OWASP/CIS/… seed corpus + PDF loader
-│   └── reports/               # docx/pptx/pdf renderers + schema
+│   ├── frameworks/            # NIST CSF, OWASP, CIS, ATT&CK, KEV seed corpus
+│   └── reports/               # docx/pptx/pdf renderers + chat export
 ├── engine/                    # llama.cpp runtime, GGUF tiers, hw detection
 ├── server/                    # FastAPI app, UI API, static chat UI
 ├── desktop/app.py             # pywebview launcher
-├── desktop/tests/             # offline integration suite (no GPU/network)
+├── desktop/tests/             # desktop integration tests
+├── evaluation/                # RAG benchmark runner, dataset & chart scripts
 ├── training/                  # workshop guides + lab docs
 └── openwebui/                 # Open WebUI container (optional chat UI)
 ```
