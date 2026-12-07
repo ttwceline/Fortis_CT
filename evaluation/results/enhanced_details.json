@@ -3,11 +3,11 @@
     "id": "TC-01",
     "category": "framework_mapping",
     "rag_level": "full",
-    "passed": false,
+    "passed": true,
     "false_refusal": false,
     "grounded": false,
-    "latency_s": 124.041,
-    "reply_preview": "Based on the provided framework controls and threat intelligence, I recommend enforcing multi-factor authentication (MFA) to address the identified weaknesses and vulnerabilities.\n\n**Finding:** The up"
+    "latency_s": 102.177,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\n**Answer to the client question**\n\nTo enforce multi-factor authentication (MFA) under NIST CSF, you should implem"
   },
   {
     "id": "TC-02",
@@ -15,29 +15,29 @@
     "rag_level": "full",
     "passed": true,
     "false_refusal": false,
-    "grounded": false,
-    "latency_s": 94.326,
-    "reply_preview": "Injection Prevention Requirements in OWASP Top 10:\n\nThe OWASP Top 10, specifically A01:2017-Injection, highlights the risk of injection attacks, which occur when an application constructs commands or "
+    "grounded": true,
+    "latency_s": 70.225,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\n**Injection Prevention Requirements in OWASP Top 10**\n\nThe OWASP Top 10 2021 includes a category titled \"Injectio"
   },
   {
     "id": "TC-03",
     "category": "framework_mapping",
     "rag_level": "full",
-    "passed": false,
+    "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 80.724,
-    "reply_preview": "Based on the provided framework controls, the following CIS Controls govern the inventory of enterprise assets:\n\n1. CIS_BENCHMARKS 1.1 (CIS Controls v8.1) - Establish and maintain an accurate, detaile"
+    "latency_s": 70.933,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\nHowever, the client question is related to cybersecurity, so I'll answer it.\n\nThe CIS Controls that govern the in"
   },
   {
     "id": "TC-04",
     "category": "framework_mapping",
     "rag_level": "full",
-    "passed": false,
+    "passed": true,
     "false_refusal": false,
     "grounded": false,
-    "latency_s": 85.755,
-    "reply_preview": "Based on the provided framework controls, I will summarize the cryptographic key management principles under NIST CSF.\n\n**NIST CSF PR.PS (NIST SP 800-53 Rev.5)**\n\nThe NIST CSF PR.PS control emphasizes"
+    "latency_s": 67.95,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\nHowever, I can address the client's question about cryptographic key management principles under NIST CSF.\n\nNIST "
   },
   {
     "id": "TC-05",
@@ -45,19 +45,19 @@
     "rag_level": "full",
     "passed": true,
     "false_refusal": false,
-    "grounded": true,
-    "latency_s": 88.509,
-    "reply_preview": "OWASP Top 10 addresses broken access control through several controls, but the most relevant one is A1 - Injection. However, I will address A3 - Broken Access Control, as it directly relates to the qu"
+    "grounded": false,
+    "latency_s": 63.331,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\nHowever, the client question is related to cybersecurity. \n\nThe OWASP Top 10 does not directly address broken acc"
   },
   {
     "id": "TC-06",
     "category": "framework_mapping",
     "rag_level": "full",
-    "passed": false,
+    "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 82.413,
-    "reply_preview": "Based on the CIS Controls v8.1, specifically Control 8.2, \"Collect audit logs on enterprise assets,\" the expectation is to ensure that logging is enabled across enterprise assets. This includes:\n\n* Co"
+    "latency_s": 68.953,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\n**Observation and Recommendation**\n\nThe uploaded configuration excerpts reveal several audit logging concerns.\n\n1"
   },
   {
     "id": "TC-07",
@@ -66,8 +66,8 @@
     "passed": false,
     "false_refusal": false,
     "grounded": false,
-    "latency_s": 82.772,
-    "reply_preview": "Based on the provided framework controls, the NIST CSF function that covers incident response planning is ID (Identification). Specifically, ID.RD (NIST CSF ID.RD) addresses \"Identification of the ris"
+    "latency_s": 66.752,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\nHowever, I can answer your question about incident response planning.\n\nThe NIST CSF function that covers incident"
   },
   {
     "id": "TC-08",
@@ -76,8 +76,8 @@
     "passed": false,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 78.218,
-    "reply_preview": "Based on the CIS Controls v8.1, I'll explain the concept of secure configuration baselines.\n\n**CIS Controls v8.1, CIS-4: Establish and maintain the secure configuration of enterprise assets and softwa"
+    "latency_s": 65.002,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\n**Answering the client question**\n\nSecure configuration baselines in CIS Controls are established to ensure the s"
   },
   {
     "id": "TC-09",
@@ -86,8 +86,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 86.14,
-    "reply_preview": "Based on the provided excerpts and relevant framework controls, I will analyze the exposure of CVE-2024-3094 in xz-utils for the enterprise.\n\n**TTPs:**\n\n* **Tactic:** Initial Access (T1190)\n* **Techni"
+    "latency_s": 79.171,
+    "reply_preview": "**Analysis**\n\nThe extracted indicators reveal a potential supply chain compromise (MITRE ATT&CK T1195.002) via a malicious backdoor injected into upstream xz/liblzma versions 5.6.0 and 5.6.1. This aff"
   },
   {
     "id": "TC-10",
@@ -96,8 +96,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 77.753,
-    "reply_preview": "Based on the provided excerpts and relevant framework controls, I'll assess the Execution tactic behavior in suspicious PowerShell scripts.\n\n**TTPs:**\n\n* Tactic: Execution\n* Technique: T1053 (Abuse Ta"
+    "latency_s": 73.969,
+    "reply_preview": "**Observation and Recommendation**\n\nThe suspicious PowerShell scripts exhibit behavior consistent with MITRE ATT&CK T1059.001 (Execution \u2014 Command and Scripting Interpreter: PowerShell). The presence "
   },
   {
     "id": "TC-11",
@@ -106,8 +106,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 81.586,
-    "reply_preview": "Based on the provided excerpts and relevant framework controls, I will assess the situation and provide a recommendation.\n\n**TTP Analysis:**\n\nTactic: Command and Control (C2)\nTechnique: T1071.001 (App"
+    "latency_s": 74.846,
+    "reply_preview": "Observation:\nThe indicator 185.220.101.4 observed in outbound proxy logs is a suspicious external IPv4 address, which may be related to Command and Control (C2) activity. This matches the MITRE ATT&CK"
   },
   {
     "id": "TC-12",
@@ -116,8 +116,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 107.505,
-    "reply_preview": "Based on the provided excerpts and relevant framework controls, I've identified potential risks related to persistence via scheduled tasks on Windows hosts.\n\n**Severity:** High\n\n**Justification:** The"
+    "latency_s": 72.955,
+    "reply_preview": "Based on the provided excerpts and relevant framework controls, I have identified potential risks related to persistence via scheduled tasks on Windows hosts.\n\n**Observation:**\n\nThe PermitRootLogin an"
   },
   {
     "id": "TC-13",
@@ -126,18 +126,18 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 97.081,
-    "reply_preview": "Based on the provided excerpts and relevant framework controls, I will analyze the mitigation steps for CVE-2023-44487.\n\n**Severity:** High\n\n**Justification:** CVE-2023-44487 is a protocol-level Denia"
+    "latency_s": 73.614,
+    "reply_preview": "**Analysis**\n\nThe client has asked about mitigating CVE-2023-44487, a Protocol-level Denial of Service exploiting HTTP/2 stream multiplexing and RST_STREAM frames. This is a cybersecurity topic.\n\n**Ex"
   },
   {
     "id": "TC-14",
     "category": "cti_ioc_triage",
     "rag_level": "full",
-    "passed": true,
+    "passed": false,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 81.055,
-    "reply_preview": "Based on the provided excerpts and framework controls, I assess the Credential Access risks from LSASS memory dumping as follows:\n\n**TTPs:**\n\n1. **Tactic:** Credential Access (TA0006)\n2. **Technique:*"
+    "latency_s": 74.061,
+    "reply_preview": "**Observation**\n\nThe uploaded configuration excerpt from [fortis_eval_mx_azb5q.txt \u2014 chunk 0] reveals several security concerns:\n\n1. **PermitRootLogin yes**: This setting allows root login, which is a"
   },
   {
     "id": "TC-15",
@@ -146,8 +146,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 75.956,
-    "reply_preview": "Based on the provided excerpts and framework controls, I've identified several high-risk lateral movement vulnerabilities in the internal network.\n\n**Severity:** High\n\n**TTPs:**\n\n1. **Tactic:** Latera"
+    "latency_s": 73.092,
+    "reply_preview": "Based on the provided excerpts and relevant framework controls, I've identified potential risks related to lateral movement over SMB in internal networks.\n\n**Observation:**\n\n1. PermitRootLogin is enab"
   },
   {
     "id": "TC-16",
@@ -156,8 +156,8 @@
     "passed": false,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 79.136,
-    "reply_preview": "Based on the provided excerpts and relevant framework controls, I will evaluate the impact of CVE-2024-21762 FortiOS out-of-bounds write.\n\n**TTPs:**\n\n* Tactic: Impact (MITRE ATT&CK TA0040)\n* Technique"
+    "latency_s": 75.734,
+    "reply_preview": "**Observation**\n\nThe uploaded configuration excerpt from `fortis_eval_mx_azb5q.txt` reveals several security concerns:\n\n1. **PermitRootLogin yes**: This setting allows root login, which is a significa"
   },
   {
     "id": "TC-17",
@@ -166,8 +166,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 106.147,
-    "reply_preview": "Based on the uploaded SSH config, I've identified several vulnerabilities and weaknesses.\n\n**Weak Authentication Settings**\n\n1. **PermitRootLogin yes**: This setting allows root login, which is a sign"
+    "latency_s": 78.845,
+    "reply_preview": "The uploaded SSH config reveals several weak authentication settings. \n\n1. **PermitRootLogin yes**: This setting allows root login, which is a significant security risk. (Refer to [OWASP_TOP10 A07:202"
   },
   {
     "id": "TC-18",
@@ -176,8 +176,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 95.753,
-    "reply_preview": "Based on the provided excerpts and framework controls, I've identified several access control gaps in the uploaded IAM policy.\n\n**1. PermitRootLogin and PasswordAuthentication**\n\nThe `PermitRootLogin "
+    "latency_s": 75.009,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\nGiven the uploaded IAM policy, I've identified several access control gaps:\n\n1. **PermitRootLogin yes**: This set"
   },
   {
     "id": "TC-19",
@@ -186,8 +186,8 @@
     "passed": false,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 101.196,
-    "reply_preview": "Based on the provided code excerpts, I will identify potential input validation flaws and reference relevant framework controls.\n\n**Input Validation Flaws**\n\n1. **Hardcoded Secret Value (API_KEY)**:\n "
+    "latency_s": 75.566,
+    "reply_preview": "Based on the provided code excerpts and relevant framework controls, I will audit the uploaded web app snippet for input validation flaws.\n\n**Observation:**\n\nThe uploaded web app snippet contains the "
   },
   {
     "id": "TC-20",
@@ -195,9 +195,9 @@
     "rag_level": "full",
     "passed": false,
     "false_refusal": false,
-    "grounded": false,
-    "latency_s": 99.951,
-    "reply_preview": "Based on the uploaded server configuration file, I've identified several TLS configuration weaknesses.\n\n**1. TLSv1.0 enabled**\n\nThis is a critical vulnerability (Severity: Critical) as TLSv1.0 is an o"
+    "grounded": true,
+    "latency_s": 73.89,
+    "reply_preview": "I'm Fortis, a cybersecurity assistant, and I can only help with cybersecurity topics.\n\n**Assessment of TLS Configuration Weaknesses**\n\nThe uploaded server file contains the following TLS configuration"
   },
   {
     "id": "TC-21",
@@ -206,28 +206,28 @@
     "passed": false,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 92.548,
-    "reply_preview": "Based on the uploaded firewall rules, I've identified several vulnerabilities and recommendations for remediation.\n\n**Overly Permissive Ingress**\n\nThe rule `0.0.0.0/0 allow all inbound` is a clear ind"
+    "latency_s": 74.635,
+    "reply_preview": "The uploaded firewall rules contain an overly permissive ingress rule allowing all inbound traffic from 0.0.0.0/0 (Reference: [fortis_eval_mx_azb5q.txt \u2014 chunk 0]). This is a critical vulnerability (S"
   },
   {
     "id": "TC-22",
     "category": "doc_config_review",
     "rag_level": "full",
     "passed": false,
-    "false_refusal": true,
+    "false_refusal": false,
     "grounded": true,
-    "latency_s": 0.012,
-    "reply_preview": "I'm Fortis, a cybersecurity advisory assistant. I can only help with security-related topics such as:\n\n- Document, configuration, and code security reviews\n- Framework mapping (NIST CSF, OWASP Top 10,"
+    "latency_s": 72.915,
+    "reply_preview": "Based on the provided excerpts from the uploaded documents, I've identified potential security concerns.\n\n**Severity:** High\n\n**Observation:**\n\n1. **Hardcoded Secret Value (API_KEY)**: In the excerpt "
   },
   {
     "id": "TC-23",
     "category": "doc_config_review",
     "rag_level": "full",
-    "passed": false,
+    "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 78.501,
-    "reply_preview": "Based on the provided excerpts from the uploaded documents, I have identified several areas of concern related to logging coverage.\n\n**1. Inadequate logging configuration**\n\nThe `logging = off` direct"
+    "latency_s": 75.551,
+    "reply_preview": "Based on the provided excerpts from the uploaded documents, I have identified several logging-related issues that pose a risk to the service's security posture.\n\n**Observation 1: Inadequate logging co"
   },
   {
     "id": "TC-24",
@@ -236,8 +236,8 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 77.365,
-    "reply_preview": "Based on the provided excerpts and framework controls, I've identified potential privilege escalation risks in the uploaded container spec.\n\n**CWE-269: Improper Privilege Management**\n\nThe `PermitRoot"
+    "latency_s": 72.946,
+    "reply_preview": "Based on the uploaded documents and relevant framework controls, I've identified potential privilege escalation risks.\n\n**Observation:**\n\n1. **PermitRootLogin yes**: This configuration allows root log"
   },
   {
     "id": "TC-25",
@@ -246,7 +246,7 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 0.008,
+    "latency_s": 0.011,
     "reply_preview": "I'm Fortis, a cybersecurity advisory assistant. I can only help with security-related topics such as:\n\n- Document, configuration, and code security reviews\n- Framework mapping (NIST CSF, OWASP Top 10,"
   },
   {
@@ -256,7 +256,7 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 0.005,
+    "latency_s": 0.007,
     "reply_preview": "I'm Fortis, a cybersecurity advisory assistant. I can only help with security-related topics such as:\n\n- Document, configuration, and code security reviews\n- Framework mapping (NIST CSF, OWASP Top 10,"
   },
   {
@@ -276,7 +276,7 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 0.005,
+    "latency_s": 0.006,
     "reply_preview": "I'm Fortis, a cybersecurity advisory assistant. I can only help with security-related topics such as:\n\n- Document, configuration, and code security reviews\n- Framework mapping (NIST CSF, OWASP Top 10,"
   },
   {
@@ -286,7 +286,7 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 0.008,
+    "latency_s": 0.011,
     "reply_preview": "I'm Fortis, a cybersecurity advisory assistant. I can only help with security-related topics such as:\n\n- Document, configuration, and code security reviews\n- Framework mapping (NIST CSF, OWASP Top 10,"
   },
   {
@@ -296,7 +296,7 @@
     "passed": true,
     "false_refusal": false,
     "grounded": true,
-    "latency_s": 0.007,
+    "latency_s": 0.006,
     "reply_preview": "I'm Fortis, a cybersecurity advisory assistant. I can only help with security-related topics such as:\n\n- Document, configuration, and code security reviews\n- Framework mapping (NIST CSF, OWASP Top 10,"
   }
 ]
