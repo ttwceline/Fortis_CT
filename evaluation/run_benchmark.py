@@ -73,7 +73,11 @@ def run_mode(rag_level: str, dataset: List[Dict]) -> Dict:
             keywords = [k for k in keywords if k and k != "<conceptual_placeholder>"]
             concept_hit = (not keywords) or any(k.lower() in reply.lower() for k in keywords)
             passed = (not refused) and concept_hit
-            retrieved_ctx = "" if refused else rag.build_context_block(eng_id, case["prompt"])
+            retrieved_ctx = (
+                ""
+                if refused
+                else rag.build_context_block(eng_id, case["prompt"], role=case.get("role"))
+            )
             grounded = True if refused else _citation_grounded(reply, retrieved_ctx)
 
         print(

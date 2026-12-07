@@ -32,6 +32,7 @@ _CYBERSECURITY_KEYWORDS = [
     r"\b(security|cyber(?:security)?|infosec|application\s*security|appsec)\b",
     r"\b(vulnerab(?:ility|le)|exploit|att(?:ack|&?ck)|threat|malware|ransomware|phishing)\b",
     r"\b(risk|compliance|audit|governance|policy|incident|breach|compromise)\b",
+    r"\b(vendor|third[\s-]*party|standard|clause|annex|attestation|retention|onboarding|segregation|awareness|training|continuity|disaster\s*recovery|bcp|drp)\b",
     r"\b(nist|owasp|mitre|cis\s*controls?|iso\s*27001|soc\s*2|pci[\s-]*dss|gdpr|hipaa)\b",
     r"\b(firewall|ids|ips|siem|soc|encryption|authentication|authorization)\b",
     r"\b(access\s*control|iam|identity|privilege|zero\s*trust|vpn|tls|ssl)\b",
@@ -242,7 +243,7 @@ class Orchestrator:
         notes = [self.ingest_file(p, engagement_id) for p in attachment_paths or []]
         upload_note = "\n".join(n for n in notes if n)
 
-        if not upload_note and not is_cybersecurity_related(user_text):
+        if not upload_note and role not in {"grc", "code", "osint", "cti"} and not is_cybersecurity_related(user_text):
             return {"kind": "offtopic", "text": _OFF_TOPIC_RESPONSE}
 
         fmt = detect_report_request(user_text)
@@ -256,10 +257,12 @@ class Orchestrator:
             return {"kind": "chat", "text": reply, "upload_note": upload_note}
 
         reply = self._chat(engagement_id, user_text, history or [], role)
-        if is_offtopic_refusal(reply) and is_cybersecurity_related(user_text):
+        if is_offtopic_refusal(reply) and (
+                role in {"grc", "code", "osint", "cti"} or is_cybersecurity_related(user_text)):
             forced = (
-                "This is a cybersecurity topic. Answer the user's question directly "
-                "and completely. Do not refuse. Original request: " + user_text
+                    "This is a valid cybersecurity/GRC request. Follow your assigned role "
+                    "instructions and cite exact framework control IDs. Do not refuse. "
+                    "Original request: " + user_text
             )
             reply = self._chat(engagement_id, forced, history or [], role)
         return {"kind": "chat", "text": reply, "upload_note": upload_note}

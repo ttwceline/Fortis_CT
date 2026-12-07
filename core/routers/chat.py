@@ -44,12 +44,17 @@ def _require_engagement(engagement_id: str) -> None:
 
 
 def _offtopic_reply_if_irrelevant(
-    message: str, history: Optional[List[Dict[str, str]]] = None
+    message: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    role: Optional[str] = None,
 ) -> Optional[str]:
     """Short-circuit non-cybersecurity queries before RAG or LLM inference on
     live backends, while letting stub/monkeypatched test suites, synthetic stress
-    inputs, and active security threads pass through."""
-    if ri.is_stub_backend() or chat.__module__ != "engine":
+    inputs, explicit specialist roles, and active security threads pass through."""
+    if ri.is_stub_backend() or not chat.__module__.startswith("engine"):
+        return None
+
+    if role in {"grc", "code", "osint", "cti"}:
         return None
 
     from server.orchestration import _OFF_TOPIC_RESPONSE, is_cybersecurity_related
@@ -58,14 +63,17 @@ def _offtopic_reply_if_irrelevant(
     if not text or is_cybersecurity_related(text):
         return None
 
-    # Allow synthetic stress/unit-test inputs (e.g., "msg 0", "turn 0", 100k floods,
-    # non-ASCII/control-char/surrogate payloads) and active security threads.
     if len(text) > 2000 or _TEST_INPUT_RE.match(text):
         return None
     if not text.isascii() or "\ufffd" in text or any(ord(ch) < 32 for ch in text):
         return None
-    if history and any(is_cybersecurity_related(h.get("content", "")) for h in history):
-        return None
+
+    user_history = [
+        h.get("content", "") for h in (history or []) if h.get("role") == "user"
+    ]
+    if len(text.split()) <= 5 and any(is_cybersecurity_related(u) for u in user_history[-2:]):
+        if not text.lower().startswith(("how to ", "what is ", "who is ", "where is ")):
+            return None
 
     return _OFF_TOPIC_RESPONSE
 
@@ -125,7 +133,7 @@ async def chat_endpoint(req: ChatRequest):
         await _persist_turn(req.engagement_id, req.message, reply)
         return {"reply": reply}
 
-    offtopic_reply = _offtopic_reply_if_irrelevant(req.message, req.history)
+    offtopic_reply = _offtopic_reply_if_irrelevant(req.message, req.history, req.role)
     if offtopic_reply is not None:
         await _persist_turn(req.engagement_id, req.message, offtopic_reply)
         return {"reply": offtopic_reply}
@@ -178,7 +186,7 @@ async def chat_stream_endpoint(req: ChatRequest):
 
         return StreamingResponse(generator(), media_type="text/plain")
 
-    offtopic_reply = _offtopic_reply_if_irrelevant(req.message, req.history)
+    offtopic_reply = _offtopic_reply_if_irrelevant(req.message, req.history, req.role)
     if offtopic_reply is not None:
         async def offtopic_generator():
             await _persist_turn(req.engagement_id, req.message, offtopic_reply)
