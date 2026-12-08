@@ -74,11 +74,11 @@ button:focus-visible, .eng-item:focus-visible, #input:focus-visible, select:focu
 }
 #topbar .eng-title { font-weight: 600; }
 #topbar .spacer { flex: 1; }
-#export-format {
+#export-format, #export-scope {
   background: var(--bg3); border: 1px solid var(--border); color: var(--text);
   border-radius: 6px; padding: 8px 10px; font-size: 12px; cursor: pointer; outline: none;
 }
-#export-format:hover { border-color: var(--accent2); }
+#export-format:hover, #export-scope:hover { border-color: var(--accent2); }
 #model-btn { font-size: 12px; }
 #status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
 #status-dot.ok { background: var(--ok); } #status-dot.err { background: var(--err); }
@@ -221,6 +221,11 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <span id="status-dot"></span>
     <span class="eng-title" id="eng-title">No engagement selected</span>
     <span class="spacer"></span>
+    <select id="export-scope" title="Choose which chat messages to include" style="display:none">
+      <option value="all">All turns</option>
+      <option value="assistant_only">Advisor only</option>
+      <option value="last_n">Last 4 turns</option>
+    </select>
     <select id="export-format" title="Choose chat report export format" style="display:none">
       <option value="docx">DOCX</option>
       <option value="pdf">PDF</option>
@@ -609,6 +614,8 @@ function updateComposerState() {
   $('input').style.pointerEvents = activeId ? 'auto' : 'none';
   $('clear-chat-btn').style.display = activeId ? '' : 'none';
   $('clear-chat-btn').disabled = busy || !activeId;
+  $('export-scope').style.display = activeId ? '' : 'none';
+  $('export-scope').disabled = busy || !activeId;
   $('export-format').style.display = activeId ? '' : 'none';
   $('export-format').disabled = busy || !activeId;
   $('export-report-btn').style.display = activeId ? '' : 'none';
@@ -853,26 +860,30 @@ $('export-report-btn').onclick = async () => {
   }
 
   const fmt = $('export-format').value || 'docx';
+  const scope = $('export-scope').value || 'all';
+  const payload = {
+    engagement_id: activeId,
+    format: fmt,
+    scope,
+  };
+  if (scope === 'last_n') payload.last_n = 4;
+
   busy = true;
   updateComposerState();
-  status(`Exporting chat report (${fmt.toUpperCase()})…`);
+  status(`Exporting chat report (${fmt.toUpperCase()} · ${scope})…`);
 
   try {
     const res = await api('/report/export-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        engagement_id: activeId,
-        format: fmt,
-        history,
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (res.download_url) {
       const filename = res.filename || res.download_url.split('/').pop() || `fortis-chat-report.${fmt}`;
       await triggerFileDownload(res.download_url, filename);
       status(`Report saved: ${filename}`);
-      addMsg('assistant', `📑 Chat report exported (${res.turns_count ?? history.length} messages): **[${esc(filename)}](${res.download_url})**`);
+      addMsg('assistant', `📑 Chat report exported (${res.turns_count ?? history.length} messages, \`${scope}\`): **[${esc(filename)}](${res.download_url})**`);
     } else {
       status('Export completed, but no download URL was returned.', true);
     }
@@ -1119,6 +1130,56 @@ function finishReportProgress(gen) {
     $('report-progress').style.display = 'none';
     rpHideTimer = null;
   }, 1500);
+}
+
+async function startAsyncReportJob(format = 'docx', focusInstructions = '', allowStub = false) {
+  if (!activeId) {
+    status('Select or create an engagement before generating a report.', true);
+    return null;
+  }
+  startReportProgressPoll();
+  status(`Queuing background ${format.toUpperCase()} report job…`);
+
+  try {
+    const queued = await api('/report/jobs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        engagement_id: activeId,
+        format,
+        focus_instructions: focusInstructions,
+        allow_stub: allowStub,
+      }),
+    });
+
+    const jobId = queued.job_id;
+    const poll = async () => {
+      const job = await api(`/report/jobs/${encodeURIComponent(jobId)}`);
+      if (job.status === 'completed' && job.result) {
+        finishReportProgress(rpPollGen);
+        const r = job.result;
+        status(`Report ready: ${r.filename}`);
+        addMsg(
+          'assistant',
+          `📄 Security report generated (**${esc(r.overall_risk_rating || 'Complete')}**, ${r.findings_count ?? 0} findings): **[${esc(r.filename)}](${r.download_url})**`
+        );
+        return job;
+      }
+      if (job.status === 'failed') {
+        finishReportProgress(rpPollGen);
+        status('Background report failed: ' + (job.error || 'Unknown error'), true);
+        return job;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      return poll();
+    };
+
+    return await poll();
+  } catch (e) {
+    finishReportProgress(rpPollGen);
+    status('Could not start report job: ' + e.message, true);
+    return null;
+  }
 }
 
 async function refreshHardwareInfo() {

@@ -1,27 +1,30 @@
-import html
+import asyncio
 import os
 import re
 import uuid
-from datetime import datetime
-from typing import Literal
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Literal
 
-from docx import Document
-from docx.shared import Pt, RGBColor
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import LETTER
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from .. import report_intent, store
 from ..analysis import generate_security_report
 from ..config import settings
+from ..reports.chat_export import (
+    ExportScope,
+    filter_turns,
+    render_chat_docx as _render_chat_docx,
+    render_chat_export,
+    render_chat_md as _render_chat_md,
+    render_chat_pdf as _render_chat_pdf,
+)
 from ..reports.docx_report import render_docx
 from ..reports.pdf_report import render_pdf
 from ..reports.pptx_report import render_pptx
+from ..reports.retention import cleanup_stale_artifacts
 
 router = APIRouter(prefix="/report", tags=["report"])
 
@@ -40,6 +43,10 @@ _CHAT_MEDIA_TYPES = {
 }
 
 _FILE_BASE_RE = re.compile(r"[^A-Za-z0-9._-]+")
+_STRICT_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$")
+
+_REPORT_JOBS: dict[str, dict[str, Any]] = {}
+_MAX_TRACKED_JOBS = 100
 
 
 def _media_type_for(fmt: str) -> str:
@@ -50,6 +57,20 @@ def _media_type_for(fmt: str) -> str:
 
 def _safe_base(text: str) -> str:
     return _FILE_BASE_RE.sub("-", (text or "report").lower())[:40].strip("-") or "report"
+
+
+def _safe_report_path(filename: str) -> Path:
+    """Resolve filename strictly inside settings.report_dir, rejecting traversal,
+    drive prefixes, null bytes, and directory separators."""
+    if not filename or "\x00" in filename or ".." in filename or "/" in filename or "\\" in filename:
+        raise HTTPException(400, "Invalid filename")
+    if not _STRICT_FILENAME_RE.match(filename):
+        raise HTTPException(400, "Invalid filename")
+    base_dir = Path(settings.report_dir).resolve()
+    candidate = (base_dir / filename).resolve()
+    if candidate.parent != base_dir or not candidate.is_relative_to(base_dir):
+        raise HTTPException(400, "Invalid filename")
+    return candidate
 
 
 class ReportRequest(BaseModel):
@@ -68,6 +89,12 @@ class ChatExportRequest(BaseModel):
     engagement_id: str
     format: Literal["docx", "pdf", "md"] = "docx"
     history: list[ChatExportTurn] = []
+    scope: ExportScope = "all"
+    last_n: int | None = None
+
+
+class CleanupRequest(BaseModel):
+    max_age_days: int | None = None
 
 
 def _is_stub_backend() -> bool:
@@ -90,10 +117,10 @@ async def generate_report_result(
     focus_text: str = "",
     allow_stub: bool = False,
 ) -> dict:
-    """Single builder shared by /report/generate, the chat report intent, and
-    the orchestrator: validates format/engagement, runs the analysis, renders
-    into settings.report_dir, and returns the download metadata. Error results
-    carry {"error": str, "status": int}."""
+    """Single builder shared by /report/generate, /report/jobs, the chat report
+    intent, and the orchestrator: validates format/engagement, runs the analysis,
+    renders into settings.report_dir, and returns the download metadata. Error
+    results carry {"error": str, "status": int}."""
     fmt = (fmt or "").lower()
     if fmt not in _RENDERERS:
         return {"error": f"format must be one of {list(_RENDERERS)}", "status": 400}
@@ -124,10 +151,53 @@ async def generate_report_result(
     }
 
 
+def _prune_job_registry() -> None:
+    if len(_REPORT_JOBS) <= _MAX_TRACKED_JOBS:
+        return
+    terminal = [
+        jid for jid, job in _REPORT_JOBS.items() if job["status"] in ("completed", "failed")
+    ]
+    for jid in terminal[: len(_REPORT_JOBS) - _MAX_TRACKED_JOBS]:
+        _REPORT_JOBS.pop(jid, None)
+
+
+async def _run_report_job(
+    job_id: str,
+    engagement_id: str,
+    fmt: str,
+    focus_instructions: str,
+    allow_stub: bool,
+) -> None:
+    job = _REPORT_JOBS.get(job_id)
+    if not job:
+        return
+    job["status"] = "running"
+    job["started_at"] = datetime.now(timezone.utc).isoformat()
+    try:
+        result = await generate_report_result(
+            engagement_id,
+            fmt,
+            focus_instructions,
+            allow_stub=allow_stub,
+        )
+        if "error" in result:
+            job["status"] = "failed"
+            job["error"] = result["error"]
+            job["status_code"] = result.get("status", 400)
+        else:
+            job["status"] = "completed"
+            job["result"] = result
+            cleanup_stale_artifacts()
+    except Exception as exc:
+        job["status"] = "failed"
+        job["error"] = str(exc)
+        job["status_code"] = 500
+    finally:
+        job["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+
 @router.post("/generate")
 async def generate_report(req: ReportRequest):
-    # Router-level gate keeps this endpoint's own seam (and its 409 contract);
-    # the builder call then runs with the gate satisfied.
     _enforce_stub_gate(req.allow_stub)
     result = await generate_report_result(
         req.engagement_id,
@@ -141,135 +211,60 @@ async def generate_report(req: ReportRequest):
     return result
 
 
-def _render_chat_pdf(
-    out_path: str,
-    client_name: str,
-    eng_name: str,
-    exported_at: str,
-    turns: list[dict],
-) -> None:
-    doc = SimpleDocTemplate(
-        out_path,
-        pagesize=LETTER,
-        leftMargin=0.8 * inch,
-        rightMargin=0.8 * inch,
-        topMargin=0.8 * inch,
-        bottomMargin=0.8 * inch,
+@router.post("/jobs", status_code=202)
+async def create_report_job(req: ReportRequest):
+    """Queue an asynchronous map-reduce security report job."""
+    _enforce_stub_gate(req.allow_stub)
+    fmt = (req.format or "").lower()
+    if fmt not in _RENDERERS:
+        raise HTTPException(400, f"format must be one of {list(_RENDERERS)}")
+    engagement = store.get_engagement(req.engagement_id)
+    if not engagement:
+        raise HTTPException(
+            404, f"Engagement '{req.engagement_id}' not found. Create or select one first."
+        )
+
+    _prune_job_registry()
+    job_id = uuid.uuid4().hex[:12]
+    _REPORT_JOBS[job_id] = {
+        "job_id": job_id,
+        "engagement_id": req.engagement_id,
+        "format": fmt,
+        "status": "queued",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": None,
+        "finished_at": None,
+        "result": None,
+        "error": None,
+    }
+    asyncio.create_task(
+        _run_report_job(
+            job_id,
+            req.engagement_id,
+            fmt,
+            req.focus_instructions,
+            allow_stub=True,
+        )
     )
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "FortisChatTitle",
-        parent=styles["Title"],
-        fontSize=18,
-        spaceAfter=6,
-    )
-    meta_style = ParagraphStyle(
-        "FortisChatMeta",
-        parent=styles["Normal"],
-        fontSize=10,
-        textColor=colors.HexColor("#5D6D7E"),
-        spaceAfter=14,
-    )
-    user_hdr = ParagraphStyle(
-        "FortisUserHdr",
-        parent=styles["Heading2"],
-        fontSize=12,
-        textColor=colors.HexColor("#4A7AB8"),
-        spaceBefore=10,
-        spaceAfter=4,
-    )
-    ai_hdr = ParagraphStyle(
-        "FortisAiHdr",
-        parent=styles["Heading2"],
-        fontSize=12,
-        textColor=colors.HexColor("#0B1F3A"),
-        spaceBefore=10,
-        spaceAfter=4,
-    )
-    body_style = ParagraphStyle(
-        "FortisChatBody",
-        parent=styles["BodyText"],
-        fontSize=10.5,
-        leading=14.5,
-        spaceAfter=6,
-    )
-
-    story = [
-        Paragraph(f"Fortis Consultation Report — {html.escape(client_name)}", title_style),
-        Paragraph(
-            f"<b>Engagement:</b> {html.escape(eng_name)} &nbsp;|&nbsp; "
-            f"<b>Generated:</b> {html.escape(exported_at)} &nbsp;|&nbsp; "
-            f"<b>Messages:</b> {len(turns)}",
-            meta_style,
-        ),
-    ]
-
-    for turn in turns:
-        is_user = turn["role"] == "user"
-        speaker = "Analyst" if is_user else "Fortis Advisor"
-        story.append(Paragraph(speaker, user_hdr if is_user else ai_hdr))
-        for block in turn["content"].strip().split("\n\n"):
-            safe_block = html.escape(block.strip()).replace("\n", "<br/>")
-            story.append(Paragraph(safe_block, body_style))
-        story.append(Spacer(1, 4))
-
-    doc.build(story)
+    return {
+        "job_id": job_id,
+        "status": "queued",
+        "poll_url": f"/report/jobs/{job_id}",
+    }
 
 
-def _render_chat_docx(
-    out_path: str,
-    client_name: str,
-    eng_name: str,
-    exported_at: str,
-    turns: list[dict],
-) -> None:
-    doc = Document()
-    doc.add_heading(f"Fortis Consultation Report — {client_name}", level=0)
-
-    meta = doc.add_paragraph()
-    meta.add_run(f"Engagement: {eng_name}\n").bold = True
-    meta.add_run(f"Generated: {exported_at} · Messages: {len(turns)}")
-    doc.add_paragraph()
-
-    for turn in turns:
-        is_user = turn["role"] == "user"
-        speaker = "Analyst" if is_user else "Fortis Advisor"
-        h = doc.add_heading(speaker, level=2)
-        for run in h.runs:
-            run.font.color.rgb = (
-                RGBColor(0x4A, 0x7A, 0xB8) if is_user else RGBColor(0x0B, 0x1F, 0x3A)
-            )
-
-        for block in turn["content"].strip().split("\n\n"):
-            p = doc.add_paragraph(block.strip())
-            p.paragraph_format.space_after = Pt(6)
-
-    doc.save(out_path)
+@router.get("/jobs/{job_id}")
+async def get_report_job(job_id: str):
+    job = _REPORT_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(404, f"Report job '{job_id}' not found.")
+    return job
 
 
-def _render_chat_md(
-    out_path: str,
-    client_name: str,
-    eng_name: str,
-    exported_at: str,
-    turns: list[dict],
-) -> None:
-    lines = [
-        f"# Fortis Consultation Report — {client_name}",
-        f"**Engagement:** {eng_name}  ",
-        f"**Generated:** {exported_at} · **Messages:** {len(turns)}",
-        "",
-        "---",
-        "",
-    ]
-    for turn in turns:
-        speaker = "Analyst" if turn["role"] == "user" else "Fortis Advisor"
-        lines.append(f"### {speaker}")
-        lines.append(turn["content"].strip())
-        lines.append("")
-
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+@router.post("/cleanup")
+async def trigger_artifact_cleanup(req: CleanupRequest | None = None):
+    days = req.max_age_days if req else None
+    return cleanup_stale_artifacts(max_age_days=days)
 
 
 @router.post("/export-chat")
@@ -280,9 +275,10 @@ async def export_chat_report(req: ChatExportRequest):
             404, f"Engagement '{req.engagement_id}' not found. Create or select one first."
         )
 
-    turns = [{"role": t.role, "content": t.content} for t in req.history if t.content.strip()]
-    if not turns:
-        turns = store.get_chat_history(req.engagement_id)
+    raw_turns = [{"role": t.role, "content": t.content} for t in req.history if t.content.strip()]
+    if not raw_turns:
+        raw_turns = store.get_chat_history(req.engagement_id)
+    turns = filter_turns(raw_turns, scope=req.scope, last_n=req.last_n)
     if not turns:
         raise HTTPException(400, "No chat messages to export.")
 
@@ -290,22 +286,26 @@ async def export_chat_report(req: ChatExportRequest):
     stamp = datetime.now().strftime("%Y%m%d%H%M%S")
     base = _safe_base(req.engagement_id)
     filename = f"{base}_chat_{stamp}_{uuid.uuid4().hex[:6]}.{req.format}"
-    out_path = os.path.join(settings.report_dir, filename)
+    out_path = str(_safe_report_path(filename))
 
     client_name = engagement.get("client_name", "Client")
     eng_name = engagement.get("name", req.engagement_id)
     exported_at = datetime.now().strftime("%d %B %Y %H:%M")
 
-    if req.format == "md":
-        _render_chat_md(out_path, client_name, eng_name, exported_at, turns)
-    elif req.format == "pdf":
-        _render_chat_pdf(out_path, client_name, eng_name, exported_at, turns)
-    else:
-        _render_chat_docx(out_path, client_name, eng_name, exported_at, turns)
+    render_chat_export(
+        out_path,
+        req.format,
+        client_name,
+        eng_name,
+        exported_at,
+        turns,
+        scope=req.scope,
+    )
 
     return {
         "filename": filename,
         "format": req.format,
+        "scope": req.scope,
         "download_url": f"/report/download/{filename}",
         "turns_count": len(turns),
     }
@@ -313,12 +313,10 @@ async def export_chat_report(req: ChatExportRequest):
 
 @router.get("/download/{filename}")
 async def download_report(filename: str):
-    if ".." in filename or "/" in filename or "\\" in filename:
-        raise HTTPException(400, "Invalid filename")
-    path = os.path.join(settings.report_dir, filename)
-    if not os.path.isfile(path):
+    path = _safe_report_path(filename)
+    if not path.is_file():
         raise HTTPException(404, "Report not found. Generate it first via /report/generate.")
 
     ext = filename.rsplit(".", 1)[-1]
     media_type = _media_type_for(ext)
-    return FileResponse(path, media_type=media_type, filename=filename)
+    return FileResponse(str(path), media_type=media_type, filename=filename)

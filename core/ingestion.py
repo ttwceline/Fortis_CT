@@ -37,7 +37,7 @@ def extract_text(file_path: str) -> str:
         return _extract_xlsx(file_path)
     if ext == ".csv":
         return _extract_csv(file_path)
-    if ext in CODE_EXTENSIONS or ext in (".txt", ".md"):
+    if ext in CODE_EXTENSIONS or ext in (".txt", "STAGE3GUARDRAIL.md"):
         return _extract_plaintext(file_path)
 
     # Fallback: try plaintext decode, otherwise refuse
