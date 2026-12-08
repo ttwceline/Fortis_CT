@@ -93,6 +93,9 @@ transcript for the active engagement; uploaded documents and reports are
 kept. Asking for a report in chat ("generate a pdf report") generates the
 real file into the reports folder and replies with a download link.
 
+Users can export the active chat transcript directly to DOCX, PDF, or Markdown (.md) from the top bar (POST /report/export-chat). 
+Alongside full map-reduce engagement reports (DOCX, PPTX, PDF).
+
 ## Headless / server mode
 
 ```bash
