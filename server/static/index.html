@@ -928,7 +928,7 @@ async function refreshModelDialog() {
   const list = $('tier-list');
   list.innerHTML = '';
   const roleGroups = [
-    { key: 'chat', label: 'Chat & analysis', roles: ['general'] },
+    { key: 'chat', label: 'Chat & analysis', roles: ['chat', 'general'] },
     { key: 'grc', label: 'GRC policy review', roles: ['grc'] },
     { key: 'code', label: 'Code review', roles: ['code'] },
     { key: 'osint', label: 'OSINT / CTI', roles: ['osint', 'cti'] },
@@ -939,9 +939,11 @@ async function refreshModelDialog() {
     groupHeader.textContent = group.label;
     list.appendChild(groupHeader);
     const groupTiers = Object.entries(tiers).filter(([id, t]) => {
-      if (!t.roles || !Array.isArray(t.roles)) return false;
-      return t.roles.some(r => group.roles.includes(r));
-    });
+  if (!t.roles || !Array.isArray(t.roles) || !t.roles.length) {
+    return group.key === 'chat';
+  }
+  return t.roles.some(r => group.roles.includes(r));
+});
     if (!groupTiers.length) {
       const empty = document.createElement('div');
       empty.style.cssText = 'color:var(--muted);font-size:12px;padding:6px 0';

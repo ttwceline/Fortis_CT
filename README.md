@@ -65,7 +65,7 @@ Retrieval quality is tiered via `RAG_LEVEL` (see `.env.example`):
 ├──────────────────────────────────────────────┤
 │ core/    ingestion · ChromaDB · embeddings   │
 │          RAG + persona · map-reduce analysis │
-│          DOCX/PPTX/PDF renderers · SQLite    │
+│          DOCX/MD/PDF renderers · SQLite      │
 │          (engagements + chat history)        │
 └──────────────────────────────────────────────┘
 ```
@@ -94,7 +94,7 @@ kept. Asking for a report in chat ("generate a pdf report") generates the
 real file into the reports folder and replies with a download link.
 
 Users can export the active chat transcript directly to DOCX, PDF, or Markdown (.md) from the top bar (POST /report/export-chat). 
-Alongside full map-reduce engagement reports (DOCX, PPTX, PDF).
+Alongside full map-reduce engagement reports (DOCX, MD, PDF).
 
 ## Headless / server mode
 
@@ -127,7 +127,7 @@ Switch specialist personas in the chat bar (or via `"role"` on `/chat`) to tailo
 ## Testing & evaluation
 
 ```powershell
-# Run the full offline regression suite (243 tests, no GPU/network required)
+# Run the full offline regression suite (248 tests, no GPU/network required)
 pytest
 
 # Run the automated RAG evaluation benchmark and regenerate comparison charts
