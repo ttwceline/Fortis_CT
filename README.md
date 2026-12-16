@@ -134,6 +134,14 @@ pytest
 python evaluation/run_benchmark.py --modes full
 python evaluation/plot_results.py
 
+# If there is occasions of error when testing, run
+  
+  $realModel = "$env:APPDATA\Fortis\models\Llama-3.1-8B-Instruct-Q3_K_M.gguf"
+@{ path = $realModel } | ConvertTo-Json -Compress | Set-Content -Path "$env:APPDATA\Fortis\models\active_model.json" -Encoding UTF8
+Get-Content "$env:APPDATA\Fortis\models\active_model.json"
+
+# in terminal before running the test above.
+
 ```
 
 
