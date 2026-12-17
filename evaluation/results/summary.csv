@@ -1,2 +1,4 @@
 rag_level,total_cases,accuracy,false_refusal_rate,grounding_rate,avg_latency_s
-full,30,0.767,0.0,0.867,53.182
+basic,30,0.633,37.5,0.9,58.956
+standard,30,0.7,6.3,0.933,59.015
+full,30,0.8,0.0,0.833,50.996
